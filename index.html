@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FLEX Task</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Noto+Sans+JP:wght@400;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+<body>
+
+
+  <!-- ============================================================
+       [A] ヘッダー — ロゴ・ナビゲーション
+       ============================================================ -->
+  <header>
+    <div class="logo">FLEX Task</div>
+    <nav class="header-nav">
+      <button class="nav-btn active" id="nav-home"     onclick="showPage('home')">ホーム</button>
+      <button class="nav-btn"        id="nav-calendar" onclick="showPage('calendar')">カレンダー</button>
+      <button class="nav-btn"        id="nav-settings" onclick="showPage('settings')">⚙ 設定</button>
+    </nav>
+    <div class="hbtns">
+      <button class="btn btn-g" onclick="exportData()">📤</button>
+      <button class="btn btn-g" onclick="importData()">📥</button>
+      <input type="file" id="impFile" accept=".json" style="display:none" onchange="handleImport(event)">
+    </div>
+  </header>
+
+
+  <!-- ============================================================
+       [B] ホームページ
+       ============================================================ -->
+  <div class="page" id="page-home">
+
+    <!-- [B-1] 今日バー — 日付・進捗 -->
+    <div class="today-bar">
+      <span class="today-label">TODAY</span>
+      <span class="today-date" id="todayDateLabel"></span>
+      <div class="today-progress-wrap">
+        <div class="today-progress-bar" id="todayProgressBar"></div>
+      </div>
+      <span class="today-progress-text" id="todayProgressText">0 / 0</span>
+    </div>
+
+    <!-- [B-2] 今日のタスクセクション -->
+    <div class="today-section">
+      <div class="section-toolbar">
+        <div class="section-label-row">
+          <span class="dot dot-today"></span>
+          <span class="section-title">今日のタスク</span>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center">
+          <!-- ストレッチタスクがある場合のみ表示（JS制御） -->
+          <button class="btn btn-o btn-sm" id="stretchSessionBtn"
+                  onclick="startStretchSession()" style="display:none">
+            🧘 ストレッチ開始
+          </button>
+          <button class="btn btn-p btn-sm" onclick="openAddModal('today')">＋ 追加</button>
+        </div>
+      </div>
+
+      <!-- 音声設定バー（ストレッチセッション用） -->
+      <div class="voice-strip" id="voiceStrip" style="display:none">
+        <button class="btn btn-g btn-xs" id="vBtn" onclick="toggleVoice()">🔊 ON</button>
+        <button class="btn btn-g btn-xs" onclick="testVoice()">試聴</button>
+        <label>速度</label>
+        <input type="range" id="vRate" min="0.5" max="2" step="0.1" value="1"
+               oninput="setRate(this.value)" style="width:55px">
+        <span class="rate-val" id="rateVal">1.0</span>
+      </div>
+
+      <!-- 今日タスクリスト（JS で生成） -->
+      <div class="task-list" id="todayList"></div>
+    </div>
+
+    <!-- [B-3] 昨日・明日プレビュー -->
+    <div class="neighbor-grid">
+      <div class="neighbor-card">
+        <div class="neighbor-header">
+          <span class="dot dot-yesterday"></span>
+          <span class="neighbor-title" id="yesterdayLabel">昨日</span>
+          <span class="neighbor-count" id="yesterdayCount"></span>
+        </div>
+        <div class="neighbor-list" id="yesterdayList"></div>
+        <button class="btn btn-g btn-xs neighbor-more" onclick="jumpToDate(-1)">全て表示 →</button>
+      </div>
+      <div class="neighbor-card">
+        <div class="neighbor-header">
+          <span class="dot dot-tomorrow"></span>
+          <span class="neighbor-title" id="tomorrowLabel">明日</span>
+          <span class="neighbor-count" id="tomorrowCount"></span>
+        </div>
+        <div class="neighbor-list" id="tomorrowList"></div>
+        <button class="btn btn-g btn-xs neighbor-more" onclick="jumpToDate(1)">全て表示 →</button>
+      </div>
+    </div>
+
+  </div>
+  <!-- /[B] ホームページ -->
+
+
+  <!-- ============================================================
+       [C] カレンダーページ
+       ============================================================ -->
+  <div class="page hidden" id="page-calendar">
+    <div class="cal-layout">
+
+      <!-- 左：カレンダー本体 -->
+      <div class="cal-left">
+        <div class="cal-nav">
+          <button class="cal-arrow" onclick="moveMonth(-1)">◀</button>
+          <span class="cal-month-label" id="calMonthLabel"></span>
+          <button class="cal-arrow" onclick="moveMonth(1)">▶</button>
+          <button class="btn btn-g btn-xs" onclick="goToday()">今日</button>
+        </div>
+        <div class="cal-dow-row">
+          <span class="dow-sun">日</span>
+          <span>月</span><span>火</span><span>水</span>
+          <span>木</span><span>金</span>
+          <span class="dow-sat">土</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cat-stretch)"></span>ストレッチ</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cat-work)"></span>仕事</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cat-study)"></span>勉強</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cat-exercise)"></span>運動</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--cat-life)"></span>生活</span>
+          <span class="legend-item"><span class="legend-dot" style="background:var(--mu)"></span>完了済</span>
+        </div>
+      </div>
+
+      <!-- 右：選択日の詳細 -->
+      <div class="cal-right">
+        <div class="cal-detail-header">
+          <div>
+            <div class="cal-detail-date" id="calDetailDate">日付を選択してください</div>
+            <div class="cal-detail-sub"  id="calDetailSub"></div>
+          </div>
+          <button class="btn btn-p btn-sm" id="calAddBtn"
+                  onclick="openAddModal('calendar')" style="display:none">＋ 追加</button>
+        </div>
+        <div class="cal-detail-progress" id="calDetailProgress" style="display:none"></div>
+        <div class="cal-task-panels" id="calTaskPanels">
+          <div class="empty">
+            <div class="empty-icon">📅</div>
+            <p>カレンダーから日付を選んでください</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <!-- /[C] -->
+
+
+  <!-- ============================================================
+       [D] 設定ページ — 固定タスクの管理
+       ============================================================ -->
+  <div class="page hidden" id="page-settings">
+
+    <!-- [D-1] 設定ページヘッダー -->
+    <div class="settings-header">
+      <div>
+        <div class="settings-title">固定タスク設定</div>
+        <div class="settings-sub">毎日・曜日指定などで自動追加されるタスクを管理します</div>
+      </div>
+      <button class="btn btn-p btn-sm" onclick="openFixedModal(null)">＋ 新規作成</button>
+    </div>
+
+    <!-- [D-2] 固定タスク一覧（JS で生成） -->
+    <div id="fixedTaskList"></div>
+
+    <!-- [D-3] 設定の補足説明 -->
+    <div class="settings-note">
+      <div class="settings-note-icon">💡</div>
+      <div>
+        <strong>固定タスクについて</strong><br>
+        設定した条件に合う日付にアプリ起動時に自動でタスクが追加されます。<br>
+        同名タスクが既にある場合は重複追加されません。
+      </div>
+    </div>
+
+  </div>
+  <!-- /[D] 設定ページ -->
+
+
+  <!-- ============================================================
+       [E] ストレッチセッション オーバーレイ
+       ============================================================ -->
+  <div class="session-overlay hidden" id="sessionOverlay">
+    <div class="session-inner" id="sessionContent"></div>
+  </div>
+
+
+  <!-- ============================================================
+       [F] タスク追加・編集モーダル
+       ============================================================ -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeModalOutside(event)">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">タスクを追加</span>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="modal-field">
+        <label>タスク名 *</label>
+        <input type="text" id="mName" placeholder="例：ハムストリングスストレッチ" autocomplete="off">
+      </div>
+
+      <div class="modal-field">
+        <label>カテゴリ</label>
+        <select id="mCat">
+          <option value="stretch">🧘 ストレッチ</option>
+          <option value="exercise">💪 運動</option>
+          <option value="work">💼 仕事</option>
+          <option value="study">📚 勉強</option>
+          <option value="life">🏠 生活</option>
+          <option value="other">📌 その他</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label>タイマー（秒） — ストレッチセッションで使用</label>
+        <input type="number" id="mTimer" min="0" max="3600" placeholder="例：30（0またはなし = なし）">
+        <div class="presets">
+          <button class="ps" onclick="sp(15)">15秒</button>
+          <button class="ps" onclick="sp(20)">20秒</button>
+          <button class="ps" onclick="sp(30)">30秒</button>
+          <button class="ps" onclick="sp(45)">45秒</button>
+          <button class="ps" onclick="sp(60)">1分</button>
+          <button class="ps" onclick="sp(300)">5分</button>
+          <button class="ps" onclick="sp(0)">なし</button>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label>日付</label>
+        <input type="date" id="mDate">
+      </div>
+
+      <div class="modal-field">
+        <label>優先度</label>
+        <div class="priority-btns">
+          <button class="pri-btn" data-pri="high"  onclick="selectPri('high')">🔴 高</button>
+          <button class="pri-btn active" data-pri="mid" onclick="selectPri('mid')">🟡 中</button>
+          <button class="pri-btn" data-pri="low"   onclick="selectPri('low')">🔵 低</button>
+        </div>
+      </div>
+
+      <!-- リンク（新規追加フィールド） -->
+      <div class="modal-field">
+        <label>リンク URL（任意） — タスクタップで確認後に開きます</label>
+        <input type="text" id="mLink" placeholder="例：https://example.com">
+      </div>
+
+      <div class="modal-field">
+        <label>メモ</label>
+        <textarea id="mNote" rows="2" placeholder="ポイント・備考など…"></textarea>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-g" onclick="closeModal()">キャンセル</button>
+        <button class="btn btn-p" onclick="saveModal()">保存</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       [G] 固定タスク 追加・編集モーダル
+       ============================================================ -->
+  <div class="modal-overlay hidden" id="fixedModalOverlay" onclick="closeFixedModalOutside(event)">
+    <div class="modal-box">
+
+      <div class="modal-header">
+        <span class="modal-title" id="fixedModalTitle">固定タスクを追加</span>
+        <button class="modal-close" onclick="closeFixedModal()">✕</button>
+      </div>
+
+      <div class="modal-field">
+        <label>タスク名 *</label>
+        <input type="text" id="fmName" placeholder="例：朝のストレッチ" autocomplete="off">
+      </div>
+
+      <div class="modal-field">
+        <label>カテゴリ</label>
+        <select id="fmCat">
+          <option value="stretch">🧘 ストレッチ</option>
+          <option value="exercise">💪 運動</option>
+          <option value="work">💼 仕事</option>
+          <option value="study">📚 勉強</option>
+          <option value="life">🏠 生活</option>
+          <option value="other">📌 その他</option>
+        </select>
+      </div>
+
+      <div class="modal-field">
+        <label>タイマー（秒）</label>
+        <input type="number" id="fmTimer" min="0" max="3600" placeholder="例：30（0またはなし = なし）">
+        <div class="presets">
+          <button class="ps" onclick="fps(15)">15秒</button>
+          <button class="ps" onclick="fps(20)">20秒</button>
+          <button class="ps" onclick="fps(30)">30秒</button>
+          <button class="ps" onclick="fps(45)">45秒</button>
+          <button class="ps" onclick="fps(60)">1分</button>
+          <button class="ps" onclick="fps(0)">なし</button>
+        </div>
+      </div>
+
+      <!-- 繰り返し条件 -->
+      <div class="modal-field">
+        <label>追加するタイミング *</label>
+        <select id="fmRepeat" onchange="onFmRepeatChange()">
+          <option value="daily">毎日</option>
+          <option value="weekday">平日のみ（月〜金）</option>
+          <option value="weekend">週末のみ（土・日）</option>
+          <option value="weekly">毎週 特定の曜日</option>
+          <option value="monthly">毎月 特定の日</option>
+        </select>
+      </div>
+
+      <!-- 曜日選択（weekly のとき表示） -->
+      <div class="modal-field" id="fmDowField" style="display:none">
+        <label>曜日を選択</label>
+        <div class="dow-btns">
+          <button class="dow-btn" data-dow="0" onclick="toggleDow(0)">日</button>
+          <button class="dow-btn" data-dow="1" onclick="toggleDow(1)">月</button>
+          <button class="dow-btn" data-dow="2" onclick="toggleDow(2)">火</button>
+          <button class="dow-btn" data-dow="3" onclick="toggleDow(3)">水</button>
+          <button class="dow-btn" data-dow="4" onclick="toggleDow(4)">木</button>
+          <button class="dow-btn" data-dow="5" onclick="toggleDow(5)">金</button>
+          <button class="dow-btn" data-dow="6" onclick="toggleDow(6)">土</button>
+        </div>
+      </div>
+
+      <!-- 日付選択（monthly のとき表示） -->
+      <div class="modal-field" id="fmDomField" style="display:none">
+        <label>毎月何日（例：1〜31）</label>
+        <input type="number" id="fmDom" min="1" max="31" placeholder="例：1">
+      </div>
+
+      <div class="modal-field">
+        <label>優先度</label>
+        <div class="priority-btns">
+          <button class="pri-btn" data-pri="high"  onclick="selectFixedPri('high')">🔴 高</button>
+          <button class="pri-btn active" data-pri="mid" onclick="selectFixedPri('mid')">🟡 中</button>
+          <button class="pri-btn" data-pri="low"   onclick="selectFixedPri('low')">🔵 低</button>
+        </div>
+      </div>
+
+      <div class="modal-field">
+        <label>リンク URL（任意）</label>
+        <input type="text" id="fmLink" placeholder="例：https://example.com">
+      </div>
+
+      <div class="modal-field">
+        <label>メモ</label>
+        <textarea id="fmNote" rows="2" placeholder="ポイント・備考など…"></textarea>
+      </div>
+
+      <div class="modal-field">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="fmEnabled" checked style="width:auto;padding:0;border:none">
+          <span>このテンプレートを有効にする</span>
+        </label>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-g" onclick="closeFixedModal()">キャンセル</button>
+        <button class="btn btn-p" onclick="saveFixedModal()">保存</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ============================================================
+       [H] リンク確認ダイアログ
+            誤タップ防止のため、リンクを開く前に確認
+       ============================================================ -->
+  <div class="modal-overlay hidden" id="linkConfirmOverlay" onclick="closeLinkConfirm(event)">
+    <div class="confirm-box">
+      <div class="confirm-icon">🔗</div>
+      <div class="confirm-title">リンクを開きますか？</div>
+      <div class="confirm-url" id="confirmUrlText"></div>
+      <div class="confirm-actions">
+        <button class="btn btn-g" onclick="closeLinkConfirmDialog()">キャンセル</button>
+        <button class="btn btn-p" onclick="confirmOpenLink()">開く</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="app.js"></script>
+  <script src="app.js"></script>
+</html>

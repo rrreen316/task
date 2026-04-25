@@ -1,0 +1,1121 @@
+/* ============================================================
+   style.css — FLEX Task
+
+   ★ デザインを変えたい場合はこの [DESIGN] ブロックだけ編集してください ★
+   ============================================================
+
+   [DESIGN] ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   色・背景色・文字サイズの設定
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+:root {
+  /* ---- 背景色 ---- */
+   --bg : #0d0d14;   /* ページ全体の背景 */
+  --s1 : #13131e;   /* カード・ヘッダーの背景 */
+  --s2 : #1a1a28;   /* 入力欄・ホバーの背景 */
+  --bd : #252535;   /* ボーダー（線） */
+
+  /* ---- 文字色 ---- */
+  --tx : #e0e0f0;   /* メインテキスト */
+  --mu : #5a5a72;   /* サブテキスト・ラベル */
+
+  /* ---- アクセントカラー ---- */
+  --ac : #00e5a0;   /* メインアクセント（緑） */
+  --ac2: #ff6b35;   /* オレンジ（ストレッチ開始ボタン） */
+  --ac3: #9f89f8;   /* 紫（タイマー・明日マーク） */
+
+  /* ---- カテゴリの色 ---- */
+  --cat-stretch : #00e5a0;
+  --cat-exercise: #ffaa00;
+  --cat-work    : #00ccff;
+  --cat-study   : #cc77ff;
+  --cat-life    : #ff6b6b;
+  --cat-other   : #888899;
+
+  /* ---- 優先度の色 ---- */
+  --pri-high: #ff4444;
+  --pri-mid : #ffaa00;
+  --pri-low : #00ccff;
+
+  /* ---- 今日・昨日・明日のドットの色 ---- */
+  --dot-today    : #00e5a0;
+  --dot-yesterday: #5a5a72;
+  --dot-tomorrow : #7c5cfc;
+
+  /* ---- 文字サイズ ---- */
+  --base-font: 13px;    /* 全体の基本サイズ */
+  --radius   : 7px;     /* 小パーツの角丸 */
+  --radius-lg: 12px;    /* カード・パネルの角丸 */
+
+  /* ---- フォント ---- */
+  --font-main : 'Noto Sans JP', sans-serif;
+  --font-title: 'Bebas Neue', sans-serif;
+  --font-mono : 'Space Mono', monospace;
+}
+/* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   [DESIGN] ここより下は基本的に変更不要です
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+
+
+/* ============================================================
+   リセット・ベース
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-main);
+  background: var(--bg);
+  color: var(--tx);
+  font-size: var(--base-font);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* スクロールバー（細め） */
+::-webkit-scrollbar       { width: 4px; }
+::-webkit-scrollbar-thumb { background: var(--bd); border-radius: 2px; }
+/* ============================================================
+   layout.css
+   ヘッダー・ナビゲーション・ページ切り替え・
+   共通ボタン・共通フォーム部品
+   ============================================================ */
+
+
+/* ============================================================
+   ヘッダー（上部固定バー）
+   ============================================================ */
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--bd);
+  background: var(--s1);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  flex-shrink: 0;
+}
+
+/* ロゴテキスト（グラデーション） */
+.logo {
+  font-family: var(--font-title);
+  font-size: 1.3rem;
+  letter-spacing: 0.1em;
+  background: linear-gradient(90deg, var(--ac), var(--ac3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+/* ナビゲーションボタン群 */
+.header-nav { display: flex; gap: 2px; flex: 1; }
+
+/* 各ナビゲーションボタン */
+.nav-btn {
+  padding: 4px 11px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: var(--mu);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+.nav-btn:hover  { color: var(--tx); background: var(--s2); }
+.nav-btn.active { color: var(--ac); background: rgba(0,229,160,0.08); }
+
+/* ヘッダー右端（保存・読込ボタン） */
+.hbtns { display: flex; gap: 4px; }
+
+
+/* ============================================================
+   ページ切り替え
+   ============================================================ */
+.page        { flex: 1; overflow-y: auto; padding: 12px 14px; }
+.page.hidden { display: none; }
+
+
+/* ============================================================
+   共通ボタン
+   ============================================================ */
+.btn {
+  padding: 5px 11px;
+  border-radius: var(--radius);
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 0.75rem;
+  font-weight: 700;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+/* 緑ボタン（主要アクション・追加など） */
+.btn-p { background: var(--ac); color: #000; }
+.btn-p:hover { background: #00ffb3; }
+
+/* オレンジボタン（ストレッチセッション開始） */
+.btn-o { background: var(--ac2); color: #fff; }
+.btn-o:hover { background: #ff824a; }
+
+/* ゴーストボタン（枠線のみ） */
+.btn-g { background: transparent; color: var(--mu); border: 1px solid var(--bd); font-size: 0.7rem; }
+.btn-g:hover { border-color: var(--ac); color: var(--ac); }
+
+/* 削除ボタン（赤） */
+.btn-del { background: transparent; color: var(--mu); border: 1px solid var(--bd); font-size: 0.7rem; }
+.btn-del:hover { border-color: #ff5555; color: #ff5555; background: rgba(255,85,85,0.08); }
+
+/* サイズバリエーション */
+.btn-sm { padding: 4px 10px; font-size: 0.72rem; }
+.btn-xs { padding: 3px 8px;  font-size: 0.66rem; }
+
+
+/* ============================================================
+   共通フォーム部品
+   ============================================================ */
+input[type=text],
+input[type=number],
+input[type=date],
+input[type=url],
+select,
+textarea {
+  width: 100%;
+  background: var(--s2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  padding: 7px 10px;
+  color: var(--tx);
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.15s;
+  resize: none;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--ac);
+  box-shadow: 0 0 0 2px rgba(0,229,160,0.1);
+}
+select option { background: var(--s2); }
+
+/* タイマープリセットボタン群 */
+.presets { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
+.ps {
+  padding: 2px 7px;
+  border: 1px solid var(--bd);
+  border-radius: 4px;
+  background: var(--s2);
+  color: var(--mu);
+  font-size: 0.62rem;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  transition: all 0.12s;
+}
+.ps:hover { border-color: var(--ac); color: var(--ac); }
+
+/* レンジスライダー（音声速度調整など） */
+input[type=range] {
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--bd);
+  border-radius: 2px;
+  outline: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+}
+input[type=range]:focus { box-shadow: none; border-color: transparent; }
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px; height: 10px;
+  background: var(--ac);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   トースト通知（右下に一時表示）
+   ============================================================ */
+.toast {
+  position: fixed; bottom: 14px; right: 14px;
+  background: var(--s2); border: 1px solid var(--bd);
+  border-radius: 8px; padding: 8px 13px; font-size: 0.72rem;
+  z-index: 999; transform: translateY(50px); opacity: 0;
+  transition: all 0.25s cubic-bezier(.34,1.56,.64,1);
+  max-width: 220px; pointer-events: none;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.ok   { border-color: var(--ac); }   /* 成功（緑枠） */
+.toast.err  { border-color: #ff5555; }     /* エラー（赤枠） */
+
+
+/* ============================================================
+   レスポンシブ（スマホ・タブレット）
+   ============================================================ */
+@media (max-width: 700px) {
+  header { padding: 6px 10px; }
+  .page  { padding: 10px 10px; }
+}
+/* ============================================================
+   home.css
+   ホームページのスタイル
+   ・今日バー（日付・進捗）
+   ・今日のタスクセクション
+   ・昨日・明日プレビュー
+   ・タスクカード（共通）
+   ・昨日・明日のミニタスク行
+   ============================================================ */
+
+
+/* ============================================================
+   今日バー（ページ最上部の日付と進捗）
+   ============================================================ */
+.today-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  margin-bottom: 10px;
+}
+
+/* "TODAY" ラベル */
+.today-label {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.22em;
+  color: var(--ac);
+}
+
+/* 今日の日付テキスト */
+.today-date {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--tx);
+  white-space: nowrap;
+}
+
+/* 進捗バー（完了タスク割合） */
+.today-progress-wrap {
+  flex: 1;
+  height: 3px;
+  background: var(--bd);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.today-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--ac), var(--ac3));
+  border-radius: 2px;
+  transition: width 0.4s ease;
+  width: 0%;
+}
+
+/* 「完了数 / 合計数」テキスト */
+.today-progress-text {
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  color: var(--mu);
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   今日のタスクセクション
+   ============================================================ */
+.today-section {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+/* セクションツールバー（タイトル行＋ボタン） */
+.section-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+/* タイトル行（ドット＋テキスト） */
+.section-label-row { display: flex; align-items: center; gap: 6px; }
+
+/* セクションタイトル文字 */
+.section-title {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  color: var(--mu);
+  text-transform: uppercase;
+}
+
+/* カラードット（昨日・今日・明日の色分け） */
+.dot           { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.dot-today     { background: var(--dot-today); }
+.dot-yesterday { background: var(--dot-yesterday); }
+.dot-tomorrow  { background: var(--dot-tomorrow); }
+
+/* 音声設定バー（ストレッチセッション用） */
+.voice-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid var(--bd);
+  margin-bottom: 8px;
+}
+.voice-strip label { font-size: 0.58rem; color: var(--mu); font-family: var(--font-mono); white-space: nowrap; }
+
+/* 速度表示テキスト */
+.rate-val { font-family: var(--font-mono); font-size: 0.6rem; color: var(--ac); min-width: 22px; }
+
+
+/* ============================================================
+   昨日・明日プレビュー（2列グリッド）
+   ============================================================ */
+.neighbor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+/* 昨日 / 明日 のカード */
+.neighbor-card {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.neighbor-header { display: flex; align-items: center; gap: 6px; }
+
+/* カードのタイトル（「昨日」「明日」など） */
+.neighbor-title {
+  font-family: var(--font-mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  color: var(--mu);
+  text-transform: uppercase;
+}
+
+/* タスク件数テキスト */
+.neighbor-count { font-family: var(--font-mono); font-size: 0.58rem; color: var(--mu); margin-left: auto; }
+.neighbor-list  { display: flex; flex-direction: column; gap: 3px; min-height: 36px; }
+.neighbor-more  { align-self: flex-end; margin-top: 2px; }
+
+
+/* ============================================================
+   タスクカード（ホーム・カレンダー共通）
+   ============================================================ */
+.task-list { display: flex; flex-direction: column; gap: 5px; }
+
+.task-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--s2);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius);
+  transition: all 0.15s;
+  position: relative;
+}
+.task-card:hover { border-color: rgba(255,255,255,0.12); }
+
+/* 完了済みのカード（薄く・取り消し線） */
+.task-card.done          { opacity: 0.42; background: var(--s1); }
+.task-card.done .task-name { text-decoration: line-through; }
+
+/* 優先度を左ボーダーの色で表現 */
+.task-card[data-pri=high]::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; background:var(--pri-high); }
+.task-card[data-pri=mid]::before  { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; background:var(--pri-mid);  }
+.task-card[data-pri=low]::before  { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; border-radius:3px 0 0 3px; background:var(--pri-low);  }
+
+/* チェックボックス（クリックで完了トグル） */
+.task-check {
+  width: 17px; height: 17px;
+  border: 1.5px solid var(--bd);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+  margin-top: 1px;
+  background: transparent;
+  font-size: 0.65rem;
+  user-select: none;
+}
+.task-check:hover                { border-color: var(--ac); }
+.task-card.done .task-check      { background: var(--ac); border-color: var(--ac); color: #000; }
+
+/* タスク情報エリア */
+.task-info { flex: 1; min-width: 0; }
+.task-name { font-size: 0.83rem; font-weight: 700; line-height: 1.3; word-break: break-all; }
+.task-meta { display: flex; gap: 4px; margin-top: 3px; flex-wrap: wrap; align-items: center; }
+
+/* カテゴリタグ */
+.cat-tag {
+  font-size: 0.58rem; padding: 1px 6px; border-radius: 5px;
+  background: var(--s1); font-family: var(--font-mono);
+}
+
+/* タイマータグ（紫） */
+.timer-tag {
+  font-size: 0.58rem; padding: 1px 6px; border-radius: 5px;
+  background: rgba(124,92,252,0.12); color: var(--ac3);
+  font-family: var(--font-mono); border: 1px solid rgba(124,92,252,0.25);
+}
+
+/* 繰り返しバッジ（緑） */
+.repeat-badge {
+  font-size: 0.55rem; padding: 1px 5px; border-radius: 4px;
+  background: rgba(0,229,160,0.08); color: var(--ac);
+  font-family: var(--font-mono); border: 1px solid rgba(0,229,160,0.2);
+}
+
+/* リンク付きカード — カード全体がタップ可能 */
+.task-card.has-link            { cursor: pointer; }
+.task-card.has-link:hover      { border-color: rgba(0,204,255,0.35); background: rgba(0,204,255,0.04); }
+.task-card.has-link:active     { opacity: 0.82; }
+
+/* リンクアイコン（右上に小さく常時表示） */
+.link-indicator {
+  position: absolute;
+  top: 7px;
+  right: 54px;          /* 編集・削除ボタンと重ならない位置 */
+  font-size: 0.68rem;
+  opacity: 0.35;
+  pointer-events: none; /* クリックはカード全体に任せる */
+  line-height: 1;
+  transition: opacity 0.15s;
+}
+.task-card.has-link:hover .link-indicator { opacity: 0.9; }
+
+/* タスクのメモ */
+.task-note { font-size: 0.65rem; color: var(--mu); margin-top: 3px; line-height: 1.4; }
+
+/* 編集・削除ボタン */
+.task-actions { display: flex; gap: 2px; align-items: center; flex-shrink: 0; }
+.task-act-btn {
+  background: none; border: none; color: var(--mu); cursor: pointer;
+  font-size: 0.72rem; padding: 2px 5px; border-radius: 3px; transition: all 0.12s;
+}
+.task-act-btn:hover     { color: var(--tx); background: var(--s1); }
+.task-act-btn.del:hover { color: #ff5555; background: rgba(255,85,85,0.1); }
+
+/* リストが空のとき表示 */
+.empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: 56px; gap: 5px;
+  color: var(--mu); font-size: 0.76rem; text-align: center;
+}
+.empty-icon { font-size: 1.7rem; opacity: 0.25; }
+
+
+/* ============================================================
+   昨日・明日のミニタスク行（コンパクト表示）
+   ============================================================ */
+.mini-task {
+  display: flex; align-items: center; gap: 5px;
+  padding: 3px 5px; border-radius: 5px;
+  font-size: 0.73rem; transition: background 0.12s;
+}
+.mini-task:hover              { background: var(--s2); }
+.mini-task.done               { opacity: 0.38; }
+.mini-task.done .mini-name    { text-decoration: line-through; }
+.mini-dot                     { width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0; }
+.mini-name                    { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-timer                   { font-family: var(--font-mono); font-size: 0.57rem; color: var(--ac3); }
+
+
+/* ============================================================
+   レスポンシブ（スマホ）
+   ============================================================ */
+@media (max-width: 700px) {
+  /* 昨日・明日を縦並びに */
+  .neighbor-grid { grid-template-columns: 1fr; }
+}
+/* ============================================================
+   calendar.css
+   カレンダーページのスタイル
+   ・左カラム：カレンダーグリッド
+   ・右カラム：選択日の詳細
+   ============================================================ */
+
+
+/* ============================================================
+   カレンダーページ — 左右レイアウト
+   ============================================================ */
+.cal-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;  /* 左：固定幅 / 右：残り全部 */
+  gap: 14px;
+  align-items: start;
+}
+
+
+/* ============================================================
+   左カラム — カレンダー本体
+   ============================================================ */
+.cal-left {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  position: sticky;
+  top: 58px;  /* ヘッダーの高さ分ずらして固定 */
+}
+
+/* 月移動ナビ（◀ 2025年6月 ▶） */
+.cal-nav { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
+
+.cal-arrow {
+  background: var(--s2); border: 1px solid var(--bd); border-radius: var(--radius);
+  color: var(--tx); padding: 3px 9px; cursor: pointer; font-size: 0.75rem;
+  transition: all 0.15s;
+}
+.cal-arrow:hover { border-color: var(--ac); color: var(--ac); }
+
+/* 年月ラベル */
+.cal-month-label {
+  flex: 1; text-align: center;
+  font-family: var(--font-mono); font-size: 0.8rem; letter-spacing: 0.08em;
+}
+
+/* 曜日ヘッダー行（日〜土） */
+.cal-dow-row {
+  display: grid; grid-template-columns: repeat(7, 1fr);
+  text-align: center; margin-bottom: 5px;
+}
+.cal-dow-row span { font-family: var(--font-mono); font-size: 0.58rem; color: var(--mu); padding: 2px 0; }
+.dow-sun { color: #ff6b6b !important; }  /* 日曜：赤 */
+.dow-sat { color: #5588ff !important; }  /* 土曜：青 */
+
+/* カレンダーグリッド（7列） */
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+
+/* カレンダーの1セル（日付） */
+.cal-cell {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  padding: 3px 2px;
+  cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  transition: background 0.12s;
+  min-height: 36px; max-height: 48px;
+}
+.cal-cell:hover     { background: var(--s2); }
+
+/* 今日のセル（緑のアウトライン） */
+.cal-cell.cal-today {
+  background: rgba(0,229,160,0.07);
+  outline: 1px solid rgba(0,229,160,0.3);
+  outline-offset: -1px;
+}
+
+/* 選択中のセル（紫のアウトライン） */
+.cal-cell.cal-selected {
+  background: rgba(124,92,252,0.14);
+  outline: 1px solid rgba(124,92,252,0.45);
+  outline-offset: -1px;
+}
+
+/* 先月・来月の日（薄く・クリック不可） */
+.cal-cell.cal-other { opacity: 0.2; pointer-events: none; }
+
+/* 日曜・土曜の日付番号の色 */
+.cal-cell.cal-sun .cal-day-num { color: #ff6b6b; }
+.cal-cell.cal-sat .cal-day-num { color: #5588ff; }
+
+/* 日付番号 */
+.cal-day-num { font-family: var(--font-mono); font-size: 0.7rem; line-height: 1; }
+.cal-today .cal-day-num { color: var(--ac); font-weight: 700; }
+
+/* タスクのカラードット（カテゴリ別） */
+.cal-task-dots { display: flex; gap: 1px; flex-wrap: wrap; justify-content: center; }
+.cal-task-dot  { width: 4px; height: 4px; border-radius: 50%; }
+
+/* 全完了日のバッジ */
+.cal-done-badge { font-family: var(--font-mono); font-size: 0.45rem; color: var(--mu); line-height: 1; }
+
+/* カレンダー凡例（カテゴリの色説明） */
+.cal-legend {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--bd);
+}
+.legend-item { display: flex; align-items: center; gap: 3px; font-size: 0.6rem; color: var(--mu); }
+.legend-dot  { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+
+/* ============================================================
+   右カラム — 選択日のタスク詳細
+   ============================================================ */
+.cal-right {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 12px;
+  min-height: 300px;
+}
+
+/* 詳細ヘッダー（日付テキスト＋追加ボタン） */
+.cal-detail-header {
+  display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 8px;
+}
+.cal-detail-date { font-size: 0.92rem; font-weight: 700; line-height: 1.3; }
+.cal-detail-sub  { font-family: var(--font-mono); font-size: 0.6rem; color: var(--mu); margin-top: 2px; }
+
+/* 選択日の進捗バー */
+.cal-detail-progress {
+  display: flex; align-items: center; gap: 8px;
+  margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--bd);
+}
+.cal-detail-progress-bar-wrap { flex: 1; height: 3px; background: var(--bd); border-radius: 2px; overflow: hidden; }
+.cal-detail-progress-bar      { height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac3)); border-radius: 2px; transition: width 0.4s; }
+.cal-detail-progress-text     { font-family: var(--font-mono); font-size: 0.6rem; color: var(--mu); white-space: nowrap; }
+
+/* カテゴリ別タスクパネル群 */
+.cal-task-panels { display: flex; flex-direction: column; gap: 10px; }
+
+/* カテゴリパネルのヘッダー行 */
+.cat-panel-header { display: flex; align-items: center; gap: 6px; margin-bottom: 5px; }
+.cat-panel-dot    { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.cat-panel-label  { font-family: var(--font-mono); font-size: 0.62rem; color: var(--mu); letter-spacing: 0.1em; text-transform: uppercase; }
+.cat-panel-count  { font-family: var(--font-mono); font-size: 0.58rem; color: var(--mu); margin-left: auto; }
+.cat-panel-line   { flex: 1; height: 1px; background: linear-gradient(90deg, var(--bd), transparent); }
+
+/* ストレッチセッション開始ボタン（カテゴリパネル内） */
+.cat-session-btn  { margin-top: 5px; margin-bottom: 2px; }
+
+
+/* ============================================================
+   レスポンシブ（スマホ）
+   ============================================================ */
+@media (max-width: 700px) {
+  /* 縦並びに変更 */
+  .cal-layout { grid-template-columns: 1fr; }
+  .cal-left   { position: static; }
+}
+/* ============================================================
+   session.css
+   ・ストレッチセッション オーバーレイ
+   ・タイマーリング
+   ・タスク追加・編集モーダル
+   ・リンク確認ダイアログ
+   ============================================================ */
+
+
+/* ============================================================
+   ストレッチセッション — 全画面オーバーレイ
+   ============================================================ */
+.session-overlay {
+  position: fixed; inset: 0;
+  background: rgba(5,5,10,0.96);
+  z-index: 200;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 20px;
+}
+.session-overlay.hidden { display: none; }
+
+/* セッション内容カード */
+.session-inner {
+  width: 100%; max-width: 460px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 26px 22px;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  position: relative;
+}
+
+/* 閉じる（✕）ボタン */
+.ses-close {
+  position: absolute; top: 11px; right: 11px;
+  background: none; border: none; color: var(--mu);
+  cursor: pointer; font-size: 1rem; transition: color 0.15s;
+}
+.ses-close:hover { color: var(--tx); }
+
+/* 「1 / 5」などの進捗テキスト */
+.ses-status { font-family: var(--font-mono); font-size: 0.56rem; color: var(--mu); letter-spacing: 0.22em; margin-bottom: 2px; }
+
+/* 大きい番号（01, 02 …） */
+.ses-num { font-family: var(--font-title); font-size: 3rem; line-height: 1; background: linear-gradient(135deg, var(--ac), var(--ac3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+
+/* タスク名 */
+.ses-name { font-size: 1.05rem; font-weight: 700; line-height: 1.3; }
+
+/* カテゴリ */
+.ses-meta { font-size: 0.68rem; color: var(--mu); margin-bottom: 5px; }
+
+/* メモ欄 */
+.ses-note { font-size: 0.68rem; color: var(--mu); line-height: 1.5; padding: 7px 10px; background: rgba(255,255,255,0.03); border: 1px solid var(--bd); border-radius: var(--radius); text-align: left; width: 100%; max-width: 360px; margin-bottom: 3px; }
+
+/* タイマーなし表示 */
+.no-timer { font-family: var(--font-mono); font-size: 0.6rem; color: var(--mu); padding: 5px 10px; border: 1px dashed var(--bd); border-radius: 5px; margin-bottom: 5px; }
+
+
+/* ============================================================
+   タイマーリング（SVG円形）
+   ============================================================ */
+.timer-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 5px; }
+
+/* SVGを-90度回転して12時スタートにする */
+.t-svg   { transform: rotate(-90deg); display: block; }
+
+/* リングの背景トラック */
+.t-track { fill: none; stroke: var(--bd); stroke-width: 5; }
+
+/* リングの進捗（残り時間） */
+.t-prog  { fill: none; stroke: var(--ac); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset 0.95s linear, stroke 0.3s; }
+.t-prog.warn   { stroke: var(--ac2); }   /* 残り25%以下：オレンジ */
+.t-prog.danger { stroke: #ff4444; }      /* 残り5秒以下：赤 */
+
+/* リング中央の数字と「秒」ラベル */
+.t-center { position: absolute; display: flex; flex-direction: column; align-items: center; }
+
+/* 残り秒数の大きい数字 */
+.t-sec { font-family: var(--font-title); font-size: 2rem; line-height: 1; color: var(--tx); transition: color 0.3s; }
+.t-sec.warn   { color: var(--ac2); }
+.t-sec.danger { color: #ff4444; animation: dpulse 0.5s infinite; }
+@keyframes dpulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* 「秒」テキスト */
+.t-unit { font-family: var(--font-mono); font-size: 0.45rem; color: var(--mu); letter-spacing: 0.2em; }
+
+/* タイマー操作ボタン群（▶ / ↺） */
+.timer-btns { display: flex; gap: 6px; align-items: center; justify-content: center; margin-bottom: 5px; }
+
+/* ▶ / ⏸ ボタン */
+.tbtn {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--ac3); background: rgba(124,92,252,0.1); color: var(--ac3);
+  cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.tbtn:hover   { background: rgba(124,92,252,0.2); }
+.tbtn.running { border-color: var(--ac2); color: var(--ac2); background: rgba(255,107,53,0.1); }  /* 実行中：オレンジ */
+.tbtn.done    { border-color: var(--ac);  color: var(--ac);  background: rgba(0,229,160,0.1); }  /* 完了：緑 */
+
+/* ↺ リセットボタン */
+.reset-btn {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--bd); background: transparent; color: var(--mu);
+  cursor: pointer; font-size: 0.72rem; display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s;
+}
+.reset-btn:hover { border-color: var(--ac); color: var(--ac); }
+
+/* 全体進捗バー（セッション内） */
+.ses-progress { width: 100%; max-width: 320px; height: 2px; background: var(--bd); border-radius: 1px; margin-bottom: 9px; overflow: hidden; }
+.ses-progress-bar { height: 100%; background: linear-gradient(90deg, var(--ac), var(--ac3)); border-radius: 1px; transition: width 0.4s; }
+
+/* ◀ ▶ 🔊 ナビボタン */
+.ses-nav { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+
+.pbtn {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--bd); background: var(--s2); color: var(--tx);
+  cursor: pointer; font-size: 0.85rem; transition: all 0.15s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pbtn:hover { border-color: var(--ac); color: var(--ac); }
+
+/* 中央の次へ▶ボタン（大きめ・グラデーション） */
+.pbtn-main {
+  width: 46px; height: 46px; font-size: 1rem;
+  background: linear-gradient(135deg, var(--ac), var(--ac3));
+  border: none; color: #000;
+  box-shadow: 0 3px 14px rgba(0,229,160,0.25);
+}
+.pbtn-main:hover { transform: scale(1.06); box-shadow: 0 5px 20px rgba(0,229,160,0.4); color: #000; }
+
+/* 次の種目プレビュー（NEXT表示） */
+.ses-next { display: flex; align-items: center; gap: 6px; font-size: 0.64rem; color: var(--mu); padding: 5px 10px; background: var(--s2); border-radius: var(--radius); max-width: 320px; width: 100%; }
+.ses-next-label { font-family: var(--font-mono); font-size: 0.5rem; color: var(--mu); letter-spacing: 0.15em; white-space: nowrap; }
+.ses-next-name  { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.ses-next-t     { font-family: var(--font-mono); font-size: 0.57rem; color: var(--ac3); white-space: nowrap; }
+
+/* セッション完了画面 */
+.ses-done { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px; }
+.ses-done .dicon { font-size: 2.5rem; }
+.ses-done h2 { font-family: var(--font-title); font-size: 1.8rem; letter-spacing: 0.1em; background: linear-gradient(90deg, var(--ac), var(--ac3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.ses-done p { color: var(--mu); font-size: 0.8rem; }
+.ses-done .dbtn-row { display: flex; gap: 6px; margin-top: 6px; }
+
+/* 音声読み上げ波形インジケーター */
+.speak-ind { display: inline-flex; gap: 2px; align-items: flex-end; height: 10px; opacity: 0; transition: opacity 0.2s; }
+.speak-ind.on { opacity: 1; }
+.speak-ind span { width: 3px; border-radius: 1px; background: var(--ac); animation: sb 0.7s ease-in-out infinite; }
+.speak-ind span:nth-child(1){height:4px; animation-delay:0s}
+.speak-ind span:nth-child(2){height:9px; animation-delay:0.1s}
+.speak-ind span:nth-child(3){height:6px; animation-delay:0.2s}
+.speak-ind span:nth-child(4){height:10px;animation-delay:0.05s}
+@keyframes sb{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+
+
+/* ============================================================
+   タスク追加・編集モーダル（画面下からスライドイン）
+   ============================================================ */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.72);
+  z-index: 100;
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.modal-overlay.hidden { display: none; }
+
+/* モーダル本体 */
+.modal-box {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding: 16px 16px 24px;
+  width: 100%; max-width: 560px;
+  max-height: 90vh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 10px;
+  animation: slideUp 0.22s ease;
+}
+@keyframes slideUp { from{transform:translateY(40px);opacity:0} to{transform:translateY(0);opacity:1} }
+
+/* モーダルヘッダー */
+.modal-header { display: flex; align-items: center; justify-content: space-between; }
+.modal-title  { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; color: var(--ac); text-transform: uppercase; }
+.modal-close  { background: none; border: none; color: var(--mu); cursor: pointer; font-size: 1rem; padding: 2px 6px; border-radius: 4px; transition: all 0.12s; }
+.modal-close:hover { color: var(--tx); background: var(--s2); }
+
+/* モーダル各フィールド */
+.modal-field { display: flex; flex-direction: column; gap: 4px; }
+.modal-field label { font-size: 0.62rem; color: var(--mu); font-family: var(--font-mono); letter-spacing: 0.08em; }
+
+/* 優先度ボタン（高・中・低） */
+.priority-btns { display: flex; gap: 5px; }
+.pri-btn { padding: 4px 14px; border-radius: var(--radius); border: 1px solid var(--bd); background: var(--s2); color: var(--mu); font-size: 0.72rem; cursor: pointer; transition: all 0.15s; }
+.pri-btn[data-pri=high].active { border-color: var(--pri-high); color: var(--pri-high); background: rgba(255,68,68,0.1); }
+.pri-btn[data-pri=mid].active  { border-color: var(--pri-mid);  color: var(--pri-mid);  background: rgba(255,170,0,0.1); }
+.pri-btn[data-pri=low].active  { border-color: var(--pri-low);  color: var(--pri-low);  background: rgba(0,204,255,0.1); }
+
+/* モーダルのボタン行 */
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; padding-top: 4px; }
+
+
+/* ============================================================
+   リンク確認ダイアログ（画面中央に表示）
+   ============================================================ */
+#linkConfirmOverlay { align-items: center; }  /* 中央寄せ */
+
+.confirm-box {
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  padding: 28px 24px 22px;
+  width: 90%; max-width: 380px;
+  text-align: center;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  animation: slideUp 0.2s ease;
+  align-self: center;
+}
+
+/* 🔗 アイコン */
+.confirm-icon { font-size: 2rem; }
+
+/* 確認タイトル */
+.confirm-title { font-size: 0.92rem; font-weight: 700; }
+
+/* URL表示エリア */
+.confirm-url {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  color: var(--mu);
+  word-break: break-all;
+  line-height: 1.5;
+  max-width: 300px;
+  padding: 6px 10px;
+  background: var(--s2);
+  border-radius: var(--radius);
+  border: 1px solid var(--bd);
+}
+
+/* キャンセル・開くボタン行 */
+.confirm-actions { display: flex; gap: 8px; margin-top: 4px; }
+/* ============================================================
+   settings.css
+   設定ページのスタイル
+   ・設定ページヘッダー
+   ・固定タスクカード
+   ・有効/無効トグルスイッチ
+   ・固定タスクモーダル（曜日ボタンなど）
+   ============================================================ */
+
+
+/* ============================================================
+   設定ページ — ヘッダー
+   ============================================================ */
+.settings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+}
+
+/* タイトルテキスト */
+.settings-title { font-size: 0.92rem; font-weight: 700; margin-bottom: 3px; }
+
+/* サブテキスト（説明文） */
+.settings-sub { font-size: 0.7rem; color: var(--mu); line-height: 1.5; }
+
+
+/* ============================================================
+   固定タスク 1件カード
+   ============================================================ */
+.fixed-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--s1);
+  border: 1px solid var(--bd);
+  border-radius: var(--radius-lg);
+  margin-bottom: 8px;
+  transition: border-color 0.15s;
+  position: relative;
+}
+.fixed-card:hover { border-color: rgba(255,255,255,0.12); }
+
+/* 無効状態（トグルOFF）のカードは薄く表示 */
+.fixed-card.disabled { opacity: 0.45; }
+
+
+/* ============================================================
+   有効・無効 トグルスイッチ
+   ============================================================ */
+.toggle-switch {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+/* 実際のinput要素（非表示） */
+.toggle-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+
+/* スイッチのトラック（背景） */
+.toggle-track {
+  position: absolute;
+  inset: 0;
+  background: var(--bd);   /* OFF時：グレー */
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.toggle-switch input:checked + .toggle-track { background: var(--ac); }  /* ON時：緑 */
+
+/* スイッチのつまみ（丸） */
+.toggle-thumb {
+  position: absolute;
+  top: 2px; left: 2px;
+  width: 14px; height: 14px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s;
+  pointer-events: none;
+}
+.toggle-switch input:checked ~ .toggle-thumb { transform: translateX(14px); }  /* ON時：右へ移動 */
+
+
+/* ============================================================
+   固定カード — 情報エリア・アクションボタン
+   ============================================================ */
+.fixed-info    { flex: 1; min-width: 0; }
+.fixed-name    { font-size: 0.84rem; font-weight: 700; margin-bottom: 4px; }
+.fixed-meta    { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+
+/* 繰り返しスケジュールバッジ */
+.schedule-badge {
+  font-size: 0.58rem; padding: 1px 6px; border-radius: 4px;
+  background: rgba(0,229,160,0.1); color: var(--ac);
+  font-family: var(--font-mono); border: 1px solid rgba(0,229,160,0.25);
+}
+
+/* 編集・削除ボタン */
+.fixed-actions { display: flex; gap: 3px; align-items: center; flex-shrink: 0; }
+
+
+/* ============================================================
+   設定ページ — 補足説明ボックス
+   ============================================================ */
+.settings-note {
+  display: flex;
+  gap: 10px;
+  padding: 12px 14px;
+  background: rgba(124,92,252,0.06);
+  border: 1px solid rgba(124,92,252,0.2);
+  border-radius: var(--radius-lg);
+  margin-top: 16px;
+  font-size: 0.75rem;
+  color: var(--mu);
+  line-height: 1.6;
+}
+.settings-note-icon   { font-size: 1.2rem; flex-shrink: 0; margin-top: 1px; }
+.settings-note strong { color: var(--tx); }
+
+/* 固定タスクが空のとき表示 */
+.fixed-empty {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 40px 20px;
+  color: var(--mu); font-size: 0.82rem; text-align: center; gap: 8px;
+}
+.fixed-empty-icon { font-size: 2.5rem; opacity: 0.25; }
+
+
+/* ============================================================
+   固定タスクモーダル — 曜日選択ボタン
+   ============================================================ */
+.dow-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+
+.dow-btn {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--bd);
+  background: var(--s2);
+  color: var(--mu);
+  font-size: 0.76rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: var(--font-main);
+}
+.dow-btn:hover  { border-color: var(--ac); color: var(--ac); }
+.dow-btn.active { background: var(--ac); border-color: var(--ac); color: #000; font-weight: 700; }
+
+/* 日曜・土曜のデフォルト色 */
+.dow-btn[data-dow="0"] { color: #ff8888; border-color: rgba(255,107,107,0.4); }
+.dow-btn[data-dow="6"] { color: #88aaff; border-color: rgba(85,136,255,0.4); }
+
+/* 選択済みのときは色を黒に統一 */
+.dow-btn[data-dow="0"].active,
+.dow-btn[data-dow="6"].active { color: #000; }
